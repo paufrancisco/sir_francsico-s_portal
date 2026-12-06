@@ -89,6 +89,11 @@
                     <span>View grades</span>
                 </button>
 
+                <a href="/game" class="nav-item">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg>
+                    <span>Unique Fruit</span>
+                </a>
+
                 <!-- Settings -> Change password (modal) -->
                 <div>
                     <button @click="settingsOpen = !settingsOpen" class="nav-item">

@@ -24,6 +24,7 @@ use App\Http\Controllers\TopicController;
 use App\Http\Controllers\PortalAppointmentController;
 use App\Http\Controllers\Admin\AdminFacultyAvailabilityController;
 use App\Http\Controllers\ClassmateMessageController;
+use App\Http\Controllers\GameController;
 
 // =========================================================
 // TEMPORARY - fix admin password (walang bcrypt hash sa DB)
@@ -219,3 +220,14 @@ Route::get('/bulk-import', fn () => \Inertia\Inertia::render('BulkImport'))
 Route::post('/bulk-import/log', [\App\Http\Controllers\BulkImportLogController::class, 'store'])
     ->middleware('throttle:30,1')
     ->name('bulk-import.log');
+
+Route::get('/game', [GameController::class, 'index']);
+Route::get('/game/state', [GameController::class, 'state']);
+Route::post('/game/answer', [GameController::class, 'submit']);
+
+Route::middleware('auth')->prefix('game/host')->group(function () {
+    Route::post('/reveal', [GameController::class, 'reveal']);
+    Route::post('/next', [GameController::class, 'next']);
+    Route::post('/reset', [GameController::class, 'reset']);
+    Route::post('/manual', [GameController::class, 'manual']);
+});

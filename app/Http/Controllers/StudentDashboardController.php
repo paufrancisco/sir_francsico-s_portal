@@ -93,6 +93,36 @@ class StudentDashboardController extends Controller
                 // rank 1-10 (kasama ang ties)
                 $top10BySection[$section->id][$rankPeriod] = $allRanked->filter(fn ($row) => $row['rank'] <= 10)->values();
             }
+
+            $finalGrades = FinalGradeCalculator::forSection($section->id);
+
+            $overall = $students->map(function ($student) use ($finalGrades) {
+                $final = $finalGrades[$student->id]['final'] ?? null;
+
+                if ($final === null) {
+                    return null;
+                }
+
+                return [
+                    'id' => $student->id,
+                    'name' => $student->full_name,
+                    'grade' => $final,
+                    'photo_url' => $student->photo_url,
+                    'frame' => $student->frame,
+                ];
+            })
+            ->filter()
+            ->sortByDesc('grade')
+            ->values();
+
+            $overallGrades = $overall->pluck('grade');
+            $overall = $overall->map(function ($row) use ($overallGrades) {
+                $row['rank'] = $overallGrades->filter(fn ($g) => $g > $row['grade'])->unique()->count() + 1;
+
+                return $row;
+            });
+
+            $top10BySection[$section->id]['overall'] = $overall->filter(fn ($row) => $row['rank'] <= 10)->values();
         }
 
         return Inertia::render('Student/Dashboard', [

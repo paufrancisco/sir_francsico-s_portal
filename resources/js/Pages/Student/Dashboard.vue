@@ -182,7 +182,7 @@
                     <div class="text-sm font-semibold text-white mb-5" style="font-family:var(--font-display);">Class ledger · {{ activeSectionLabel }}</div>
                     <div class="flex flex-wrap gap-1.5 mb-5">
                         <button
-                            v-for="p in periods"
+                            v-for="p in [...periods, { value: 'overall', label: 'Overall' }]"
                             :key="p.value"
                             type="button"
                             @click="topPeriod = p.value; currentIndex = 0"

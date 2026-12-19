@@ -284,6 +284,35 @@ class StudentDashboardController extends Controller
             return ! $answered;
         })->values();
 
+        $gradedPeriods = $student->grades()->whereNotNull('period')->get(['section_id', 'period'])
+            ->map(fn ($g) => $g->section_id . '|' . $g->period)->unique()->flip();
+
+        $latestCorrections = GradeCorrection::where('student_id', $student->id)
+            ->where('archived', false)
+            ->whereNotNull('period')
+            ->latest()->latest('id')
+            ->get()
+            ->unique(fn ($c) => $c->section_id . '|' . $c->period);
+
+        $confirmationStatus = $sections->map(function ($section) use ($gradedPeriods, $latestCorrections) {
+            $periodRows = collect(['prelim', 'midterm', 'prefinal', 'finals'])
+                ->filter(fn ($p) => $gradedPeriods->has($section->id . '|' . $p))
+                ->map(function ($p) use ($section, $latestCorrections) {
+                    $c = $latestCorrections->get($section->id . '|' . $p);
+                    $status = 'unconfirmed';
+
+                    if ($c && $c->type === 'confirmed') {
+                        $status = 'confirmed';
+                    } elseif ($c && $c->type === 'recheck') {
+                        $status = 'recheck';
+                    }
+
+                    return ['period' => $p, 'status' => $status];
+                })->values();
+
+            return ['subject' => $section->subject, 'periods' => $periodRows];
+        })->filter(fn ($row) => $row['periods']->isNotEmpty())->values();
+
         // TEMPORARY compat: ibalik pa rin ang lumang shape (unang subject lang)
         // para gumana ang kasalukuyang modal hanggang ma-update ang Dashboard.vue.
         $first = $result->first();
@@ -297,6 +326,7 @@ class StudentDashboardController extends Controller
             'correction_locked' => $locked,
             'needs_answer' => ! $locked && $unanswered->isNotEmpty(),
             'gate_period' => $gatePeriod,
+            'confirmation_status' => $confirmationStatus,
             'unanswered_sections' => $unanswered->map(fn ($s) => [
                 'section_id' => $s->id,
                 'subject' => $s->subject,

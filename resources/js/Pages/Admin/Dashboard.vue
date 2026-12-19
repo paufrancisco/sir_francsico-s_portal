@@ -120,15 +120,22 @@
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
                                 {{ c.rejected }}
                             </span>
+                            <button
+                                type="button"
+                                title="Failed students"
+                                @click="toggleFail(c.id)"
+                                class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-600 hover:bg-rose-500/25 transition"
+                                :class="openFail[c.id] ? 'ring-1 ring-rose-400' : ''"
+                            >
+                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+                                {{ failTotal(c.id) }}
+                            </button>
                             <span class="text-slate-500 font-medium">/ {{ c.total }}</span>
                         </div>
                     </div>
                     <div class="h-1.5 rounded-full bg-slate-500/15 mt-1.5 overflow-hidden">
                         <div class="h-full rounded-full bg-[var(--teal)]" :style="{ width: (c.total ? Math.round((c.confirmed / c.total) * 100) : 0) + '%' }"></div>
                     </div>
-                    <button type="button" @click="toggleFail(c.id)" class="text-[11px] font-medium text-red-500 mt-2 hover:underline">
-                        {{ openFail[c.id] ? 'Hide failed' : 'Show failed' }}
-                    </button>
                     <div v-if="openFail[c.id]" class="mt-2">
                         <div class="flex flex-wrap gap-1.5 mb-2">
                             <button
@@ -321,6 +328,13 @@ const toggleFail = (id) => {
 const currentFailTab = (id) => failTab.value[id] ?? 'prelim';
 
 const failList = (id) => props.failures?.[id]?.[currentFailTab(id)] ?? [];
+
+const failTotal = (id) => {
+    const names = new Set();
+    Object.values(props.failures?.[id] ?? {}).forEach((list) => list.forEach((f) => names.add(f.name)));
+
+    return names.size;
+};
 
 const activityTab = ref('all');
 

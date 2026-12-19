@@ -52,8 +52,20 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
                     <div class="text-sm font-semibold text-slate-700 mb-3">Recent activity</div>
-                    <p v-if="recentActivity.length === 0" class="text-xs text-slate-400">No activity yet.</p>
-                    <div v-for="a in recentActivity" :key="a.id" class="py-2 border-b border-slate-500/20 last:border-0">
+                    <div class="flex flex-wrap gap-1.5 mb-3">
+                        <button
+                            v-for="t in confirmationTabs"
+                            :key="t.key"
+                            type="button"
+                            @click="activityTab = t.key"
+                            class="text-xs font-medium px-3 py-1 rounded-full border transition"
+                            :class="activityTab === t.key ? 'bg-[var(--navy)] text-white border-[var(--navy)]' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'"
+                        >
+                            {{ t.label }}
+                        </button>
+                    </div>
+                    <p v-if="shownActivity.length === 0" class="text-xs text-slate-400">No activity yet.</p>
+                    <div v-for="a in shownActivity" :key="a.id" class="py-2 border-b border-slate-500/20 last:border-0">
                         <div class="text-sm text-slate-800">{{ a.name }}</div>
                         <div class="text-xs text-slate-500">{{ a.summary }}</div>
                         <div class="text-[11px] text-slate-400 mt-0.5">{{ a.section || 'No section' }} · {{ formatDate(a.created_at) }}</div>
@@ -266,6 +278,16 @@ const shownConfirmations = computed(() => {
         ...c,
         ...(c.periods?.[activeTab.value] ?? { confirmed: 0, pending: 0, rejected: 0 }),
     }));
+});
+
+const activityTab = ref('all');
+
+const shownActivity = computed(() => {
+    if (activityTab.value === 'all') return props.recentActivity.slice(0, 5);
+
+    return props.recentActivity
+        .filter((a) => a.period === activityTab.value)
+        .slice(0, 5);
 });
 
 const formatDate = (dateStr) => {

@@ -94,12 +94,13 @@ class DashboardController extends Controller
             ]);
 
         $recentActivity = StudentActivity::with('student.section')
-            ->latest('created_at')->latest('id')->take(5)->get()
+            ->latest('created_at')->latest('id')->take(50)->get()
             ->map(fn ($a) => [
                 'id' => $a->id,
                 'name' => $a->student?->full_name ?? 'Unknown student',
                 'section' => $a->student?->section?->name,
                 'type' => $a->type,
+                'period' => $a->meta['period'] ?? null,
                 'summary' => $a->summary,
                 'created_at' => $a->created_at,
             ]);

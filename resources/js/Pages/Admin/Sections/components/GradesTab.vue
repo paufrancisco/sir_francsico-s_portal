@@ -412,6 +412,53 @@
             </div>
         </div>
 
+        <div v-if="showFinal" class="space-y-3">
+            <div class="flex flex-wrap gap-1.5">
+                <button
+                    v-for="o in finalViewOptions"
+                    :key="o.key"
+                    type="button"
+                    @click="finalView = o.key"
+                    class="text-xs font-medium px-3 py-1 rounded-full border transition"
+                    :class="finalView === o.key ? 'bg-[#003399] text-white border-[#003399]' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'"
+                >
+                    {{ o.label }}
+                </button>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                    <div class="text-xs text-slate-400">Total students</div>
+                    <div class="text-2xl font-semibold text-[#003399] mt-1">{{ finalSummary.total }}</div>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                    <div class="text-xs text-slate-400">With {{ finalViewLabel }}</div>
+                    <div class="text-2xl font-semibold text-[#003399] mt-1">{{ finalSummary.graded }}</div>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                    <div class="text-xs text-slate-400">Failed (5.00)</div>
+                    <div class="text-2xl font-semibold text-red-600 mt-1">{{ finalSummary.failed }}</div>
+                </div>
+                <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                    <div class="text-xs text-slate-400">Passed</div>
+                    <div class="text-2xl font-semibold text-emerald-600 mt-1">{{ finalSummary.graded - finalSummary.failed }}</div>
+                </div>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
+                <div class="text-xs text-slate-400 mb-2">Students per equivalent ({{ finalViewLabel }})</div>
+                <div class="grid grid-cols-5 sm:grid-cols-10 gap-2">
+                    <div
+                        v-for="c in finalSummary.counts"
+                        :key="c.eq"
+                        class="rounded-lg border px-2 py-2 text-center"
+                        :class="c.eq === 5 ? 'border-red-200 bg-red-50' : 'border-slate-200'"
+                    >
+                        <div class="text-[11px] font-semibold" :class="c.eq === 5 ? 'text-red-600' : 'text-blue-700'">{{ c.eq.toFixed(2) }}</div>
+                        <div class="text-lg font-semibold text-slate-800">{{ c.count }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div v-if="showFinal" class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto max-w-full">
             <p v-if="finalGrades.length === 0" class="text-xs text-slate-400 px-4 py-6">
                 No students yet.
@@ -425,29 +472,29 @@
                         <th class="px-3 py-2 text-center">Midterm 20%</th>
                         <th class="px-3 py-2 text-center">Pre-Final 20%</th>
                         <th class="px-3 py-2 text-center">Finals 40%</th>
-                        <th class="px-3 py-2 text-center">Final Grade</th>
+                        <th class="px-3 py-2 text-center">{{ finalViewLabel }}</th>
                         <th class="px-3 py-2 text-center">EQV</th>
                         <th class="px-3 py-2 text-left">Status</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="r in finalGrades" :key="r.id" class="border-t border-slate-100">
+                    <tr v-for="r in finalRows" :key="r.id" class="border-t border-slate-100">
                         <td class="px-3 py-2 text-slate-600">{{ r.student_number }}</td>
                         <td class="px-3 py-2 text-slate-800">{{ r.name }}</td>
                         <td v-for="k in ['prelim', 'midterm', 'prefinal', 'finals']" :key="k" class="px-3 py-2 text-center" :class="isFailing(r[k]) ? 'text-red-600' : 'text-slate-600'">
                             <span v-if="r[k] != null">{{ fmt(r[k]) }}</span>
                             <span v-else class="text-slate-300">-</span>
                         </td>
-                        <td class="px-3 py-2 text-center font-semibold" :class="isFailing(r.final) ? 'text-red-600' : 'text-[#003399]'">
-                            <span v-if="r.final != null">{{ fmt(r.final) }}</span>
+                        <td class="px-3 py-2 text-center font-semibold" :class="isFailing(r.viewGrade) ? 'text-red-600' : 'text-[#003399]'">
+                            <span v-if="r.viewGrade != null">{{ fmt(r.viewGrade) }}</span>
                             <span v-else class="text-slate-300 font-normal">-</span>
                         </td>
-                        <td class="px-3 py-2 text-center font-semibold" :class="r.equivalent === 5 ? 'text-red-600' : 'text-blue-700'">
-                            <span v-if="r.equivalent != null">{{ fmt(r.equivalent) }}</span>
+                        <td class="px-3 py-2 text-center font-semibold" :class="r.viewEq === 5 ? 'text-red-600' : 'text-blue-700'">
+                            <span v-if="r.viewEq != null">{{ fmt(r.viewEq) }}</span>
                             <span v-else class="text-slate-300 font-normal">-</span>
                         </td>
                         <td class="px-3 py-2">
-                            <span v-if="r.equivalent === 5" class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-600 whitespace-nowrap">Failed</span>
+                            <span v-if="r.viewEq === 5" class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-600 whitespace-nowrap">Failed</span>
                         </td>
                     </tr>
                 </tbody>
@@ -504,6 +551,44 @@ const props = defineProps({
 const sectionId = props.section.id;
 const showFinal = ref(false);
 const isFailing = (v) => v != null && Number(v) < 59.5;
+const finalView = ref('final');
+
+const finalViewOptions = [
+    { key: 'prelim', label: 'Prelim' },
+    { key: 'midterm', label: 'Midterm' },
+    { key: 'prefinal', label: 'Pre-Final' },
+    { key: 'finals', label: 'Finals' },
+    { key: 'final', label: 'Final Grade' },
+];
+
+const finalViewLabel = computed(() => finalViewOptions.find((o) => o.key === finalView.value)?.label ?? '');
+
+const transmuteGrade = (g) => {
+    const table = [[97.5, 1], [94.5, 1.25], [91.5, 1.5], [86.5, 1.75], [81.5, 2], [76, 2.25], [70.5, 2.5], [65, 2.75], [59.5, 3]];
+    for (const [min, eq] of table) {
+        if (g >= min) return eq;
+    }
+    return 5;
+};
+
+const finalRows = computed(() => props.finalGrades.map((r) => {
+    const grade = r[finalView.value];
+    return { ...r, viewGrade: grade, viewEq: grade != null ? transmuteGrade(Number(grade)) : null };
+}));
+
+const eqScale = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 5];
+
+const finalSummary = computed(() => {
+    const graded = finalRows.value.filter((r) => r.viewGrade != null);
+    const counts = eqScale.map((eq) => ({ eq, count: graded.filter((r) => r.viewEq === eq).length }));
+
+    return {
+        total: finalRows.value.length,
+        graded: graded.length,
+        failed: counts.find((c) => c.eq === 5).count,
+        counts,
+    };
+});
 const gradesBreakdownRef = computed(() => props.gradesBreakdown);
 const gradeItemsRef = computed(() => props.gradeItems);
 const currentPeriodRef = computed(() => props.currentPeriod);

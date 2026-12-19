@@ -112,8 +112,28 @@ class DashboardController extends Controller
             ->groupBy('section_id')
             ->map(fn ($rows) => $rows->unique('student_id')->map($statusOf)->filter()->countBy());
 
-        $confirmations = $sections->map(function ($s) use ($statusBySection) {
+        $statusBySectionPeriod = GradeCorrection::whereNotNull('section_id')
+            ->whereNotNull('period')
+            ->where('archived', false)
+            ->latest()->latest('id')
+            ->get()
+            ->groupBy('section_id')
+            ->map(fn ($rows) => $rows->groupBy('period')->map(
+                fn ($periodRows) => $periodRows->unique('student_id')->map($statusOf)->filter()->countBy()
+            ));
+
+        $confirmations = $sections->map(function ($s) use ($statusBySection, $statusBySectionPeriod, $periodLabels) {
             $counts = $statusBySection->get($s['id'], collect());
+            $periodCounts = $statusBySectionPeriod->get($s['id'], collect());
+            $periods = collect($periodLabels)->map(function ($label, $key) use ($periodCounts) {
+                $pc = $periodCounts->get($key, collect());
+
+                return [
+                    'confirmed' => $pc->get('confirmed', 0),
+                    'pending' => $pc->get('pending', 0),
+                    'rejected' => $pc->get('rejected', 0),
+                ];
+            });
 
             return [
                 'id' => $s['id'],
@@ -122,6 +142,7 @@ class DashboardController extends Controller
                 'pending' => $counts->get('pending', 0),
                 'rejected' => $counts->get('rejected', 0),
                 'total' => $s['students_count'],
+                'periods' => $periods,
             ];
         })->values();
 

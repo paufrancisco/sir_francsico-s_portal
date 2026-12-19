@@ -79,8 +79,20 @@
 
             <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
                 <div class="text-sm font-semibold text-slate-700 mb-3">Grade confirmations per section</div>
+                <div class="flex flex-wrap gap-1.5 mb-3">
+                    <button
+                        v-for="t in confirmationTabs"
+                        :key="t.key"
+                        type="button"
+                        @click="activeTab = t.key"
+                        class="text-xs font-medium px-3 py-1 rounded-full border transition"
+                        :class="activeTab === t.key ? 'bg-[var(--navy)] text-white border-[var(--navy)]' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'"
+                    >
+                        {{ t.label }}
+                    </button>
+                </div>
                 <p v-if="confirmations.length === 0" class="text-xs text-slate-400">No sections yet.</p>
-                <div v-for="c in confirmations" :key="c.id" class="py-2 border-b border-slate-500/20 last:border-0">
+                <div v-for="c in shownConfirmations" :key="c.id" class="py-2 border-b border-slate-500/20 last:border-0">
                     <div class="flex items-center justify-between gap-3">
                         <div class="text-sm text-slate-800">{{ c.name }}</div>
                         <div class="flex items-center gap-1.5 shrink-0 text-[11px] font-semibold">
@@ -236,6 +248,25 @@ const totalStudents = computed(() =>
 const computedCount = computed(() =>
     props.sections.filter((s) => s.grades_computed).length
 );
+
+const confirmationTabs = [
+    { key: 'all', label: 'All' },
+    { key: 'prelim', label: 'Prelim' },
+    { key: 'midterm', label: 'Midterm' },
+    { key: 'prefinal', label: 'Prefinals' },
+    { key: 'finals', label: 'Finals' },
+];
+
+const activeTab = ref('all');
+
+const shownConfirmations = computed(() => {
+    if (activeTab.value === 'all') return props.confirmations;
+
+    return props.confirmations.map((c) => ({
+        ...c,
+        ...(c.periods?.[activeTab.value] ?? { confirmed: 0, pending: 0, rejected: 0 }),
+    }));
+});
 
 const formatDate = (dateStr) => {
     if (!dateStr) return '';

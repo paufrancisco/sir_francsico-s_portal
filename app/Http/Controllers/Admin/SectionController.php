@@ -14,6 +14,7 @@ use App\Models\Seat;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use ZipArchive;
+use App\Support\FinalGradeCalculator;
 use App\Models\Topic;
 class SectionController extends Controller
 {
@@ -57,6 +58,7 @@ class SectionController extends Controller
             'gradeItems' => $this->gradeItems($section, $period),
             'gradesBreakdown' => $this->gradesBreakdown($section, $period),
             'currentPeriod' => $period,
+            'finalGrades' => $this->finalGradesRows($section),
             'periods' => self::PERIODS,
             'topics' => Topic::where('section_id', $section->id)
                 ->period($period)
@@ -85,6 +87,27 @@ class SectionController extends Controller
         session(['revealed_section_' . $section->id => true]);
 
         return redirect()->route('admin.sections.show', $section);
+    }
+
+    private function finalGradesRows(Section $section)
+    {
+        $computed = FinalGradeCalculator::forSection($section->id);
+
+        return $section->students()->orderBy('full_name')->get()->map(function ($student) use ($computed) {
+            $c = $computed[$student->id] ?? null;
+
+            return [
+                'id' => $student->id,
+                'name' => $student->full_name,
+                'student_number' => $student->student_number,
+                'prelim' => $c['periods']['prelim'] ?? null,
+                'midterm' => $c['periods']['midterm'] ?? null,
+                'prefinal' => $c['periods']['prefinal'] ?? null,
+                'finals' => $c['periods']['finals'] ?? null,
+                'final' => $c['final'] ?? null,
+                'equivalent' => $c['equivalent'] ?? null,
+            ];
+        })->values();
     }
 
     private function resolvePeriod(?string $period): string

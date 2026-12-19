@@ -6,6 +6,7 @@ use App\Models\Announcement;
 use App\Models\CalendarEvent;
 use App\Models\Section;
 use App\Models\Student;
+use App\Support\FinalGradeCalculator;
 use App\Models\Topic;
 use Illuminate\Http\Request; 
 use Inertia\Inertia;
@@ -226,7 +227,11 @@ class StudentDashboardController extends Controller
                 ->latest('resolved_at')
                 ->first();
 
+            $finalData = FinalGradeCalculator::forSection($section->id)[$student->id] ?? null;
+
             return [
+                'final_grade' => $finalData['final'] ?? null,
+                'final_equivalent' => $finalData['equivalent'] ?? null,
                 'section_id' => $section->id,
                 'subject' => $section->subject,
                 'section_name' => $section->name,
@@ -303,6 +308,8 @@ class StudentDashboardController extends Controller
             ]) : [],
             'breakdown' => $first['breakdown'] ?? [],
             'total_percentage' => $first['total_percentage'] ?? 0,
+            'final_grade' => $first['final_grade'] ?? null,
+            'final_equivalent' => $first['final_equivalent'] ?? null,
             'pending_correction' => $first['pending_correction'] ?? null,
             'resolved_correction' => $first['resolved_correction'] ?? null,
         ]);

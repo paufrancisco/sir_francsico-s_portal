@@ -84,6 +84,7 @@
                 :section="section"
                 :grade-items="gradeItems"
                 :grades-breakdown="gradesBreakdown"
+                :final-grades="finalGrades"
                 :current-period="currentPeriod"
                 :periods="periods"
                 :period-loading="periodLoading"
@@ -108,6 +109,7 @@ const props = defineProps({
     revealed: Boolean,
     gradeItems: { type: Array, default: () => [] },
     gradesBreakdown: { type: Array, default: () => [] },
+    finalGrades: { type: Array, default: () => [] },
     currentPeriod: { type: String, default: 'prelim' },
 });
 

@@ -788,6 +788,14 @@
                             </span>
                         </div>
 
+                        <div v-if="activeGrades.final_grade != null" class="mt-3 pt-3 border-t border-slate-100 text-center">
+                            <div class="text-xs font-semibold uppercase tracking-wide" style="color: #3b82f6 !important;">Final Grade</div>
+                            <div class="text-5xl font-bold mt-1" :style="Number(activeGrades.final_grade) < 59.5 ? 'color: #ef4444 !important;' : 'color: #3b82f6 !important;'">{{ activeGrades.final_grade }}%</div>
+                            <div class="text-lg font-semibold mt-1" :style="activeGrades.final_equivalent === 5 ? 'color: #ef4444 !important;' : 'color: #3b82f6 !important;'">
+                                {{ Number(activeGrades.final_equivalent).toFixed(2) }}<span v-if="activeGrades.final_equivalent === 5"> · Failed</span>
+                            </div>
+                        </div>
+
                         <!-- Confirm / Recheck actions -->
                         <div class="mt-4 pt-3 border-t border-[var(--surface-border-soft)]">
                             <div

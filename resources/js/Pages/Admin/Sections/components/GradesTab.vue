@@ -32,12 +32,20 @@
                 <button
                     v-for="p in periods"
                     :key="p.value"
-                    @click="switchPeriod(p.value)"
+                    @click="showFinal = false; switchPeriod(p.value)"
                     :disabled="periodLoading"
                     class="text-xs font-medium px-4 py-1.5 rounded-md transition whitespace-nowrap disabled:cursor-not-allowed"
-                    :class="currentPeriod === p.value ? 'bg-[#003399] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-500/15'"
+                    :class="currentPeriod === p.value && !showFinal ? 'bg-[#003399] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-500/15'"
                 >
                     {{ p.label }}
+                </button>
+                <button
+                    type="button"
+                    @click="showFinal = true"
+                    class="text-xs font-medium px-4 py-1.5 rounded-md transition whitespace-nowrap"
+                    :class="showFinal ? 'bg-[#003399] text-white shadow-sm' : 'text-slate-500 hover:bg-slate-500/15'"
+                >
+                    Final Grade
                 </button>
             </div>
             <svg
@@ -48,12 +56,12 @@
             </svg>
         </div>
 
-        <p class="text-[11px] text-slate-400">
+        <p v-show="!showFinal" class="text-[11px] text-slate-400">
             Grade = (PT/Lab % × 30%) + (Quiz % × 20%) + (Exam % × 50%)
         </p>
 
         <!-- Search + missing-grade filter -->
-        <div class="flex items-center gap-2">
+        <div v-show="!showFinal" class="flex items-center gap-2">
             <div class="relative flex-1">
                 <svg
                     width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
@@ -88,7 +96,7 @@
             </select>
         </div>
 
-        <div class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto max-w-full">
+        <div v-show="!showFinal" class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto max-w-full">
             <p v-if="gradesBreakdown.length === 0" class="text-xs text-slate-400 px-4 py-6">
                 No grades imported yet.
             </p>
@@ -404,6 +412,48 @@
             </div>
         </div>
 
+        <div v-if="showFinal" class="bg-white border border-slate-200 rounded-xl shadow-sm overflow-x-auto max-w-full">
+            <p v-if="finalGrades.length === 0" class="text-xs text-slate-400 px-4 py-6">
+                No students yet.
+            </p>
+            <table v-else class="w-full text-sm border-collapse">
+                <thead>
+                    <tr class="text-xs text-slate-500 bg-slate-50">
+                        <th class="px-3 py-2 text-left">ID No.</th>
+                        <th class="px-3 py-2 text-left">Name</th>
+                        <th class="px-3 py-2 text-center">Prelim 20%</th>
+                        <th class="px-3 py-2 text-center">Midterm 20%</th>
+                        <th class="px-3 py-2 text-center">Pre-Final 20%</th>
+                        <th class="px-3 py-2 text-center">Finals 40%</th>
+                        <th class="px-3 py-2 text-center">Final Grade</th>
+                        <th class="px-3 py-2 text-center">EQV</th>
+                        <th class="px-3 py-2 text-left">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="r in finalGrades" :key="r.id" class="border-t border-slate-100">
+                        <td class="px-3 py-2 text-slate-600">{{ r.student_number }}</td>
+                        <td class="px-3 py-2 text-slate-800">{{ r.name }}</td>
+                        <td v-for="k in ['prelim', 'midterm', 'prefinal', 'finals']" :key="k" class="px-3 py-2 text-center" :class="isFailing(r[k]) ? 'text-red-600' : 'text-slate-600'">
+                            <span v-if="r[k] != null">{{ fmt(r[k]) }}</span>
+                            <span v-else class="text-slate-300">-</span>
+                        </td>
+                        <td class="px-3 py-2 text-center font-semibold" :class="isFailing(r.final) ? 'text-red-600' : 'text-[#003399]'">
+                            <span v-if="r.final != null">{{ fmt(r.final) }}</span>
+                            <span v-else class="text-slate-300 font-normal">-</span>
+                        </td>
+                        <td class="px-3 py-2 text-center font-semibold" :class="r.equivalent === 5 ? 'text-red-600' : 'text-blue-700'">
+                            <span v-if="r.equivalent != null">{{ fmt(r.equivalent) }}</span>
+                            <span v-else class="text-slate-300 font-normal">-</span>
+                        </td>
+                        <td class="px-3 py-2">
+                            <span v-if="r.equivalent === 5" class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-600 whitespace-nowrap">Failed</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
         <GradeCorrectionHistoryModal
             :open="historyOpen"
             :student-name="historyRow?.name ?? ''"
@@ -444,6 +494,7 @@ const props = defineProps({
     section: Object,
     gradeItems: { type: Array, default: () => [] },
     gradesBreakdown: { type: Array, default: () => [] },
+    finalGrades: { type: Array, default: () => [] },
     currentPeriod: String,
     periods: { type: Array, required: true },
     periodLoading: { type: Boolean, default: false },
@@ -451,6 +502,8 @@ const props = defineProps({
 });
 
 const sectionId = props.section.id;
+const showFinal = ref(false);
+const isFailing = (v) => v != null && Number(v) < 59.5;
 const gradesBreakdownRef = computed(() => props.gradesBreakdown);
 const gradeItemsRef = computed(() => props.gradeItems);
 const currentPeriodRef = computed(() => props.currentPeriod);

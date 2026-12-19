@@ -108,15 +108,15 @@
                     <div class="flex items-center justify-between gap-3">
                         <div class="text-sm text-slate-800">{{ c.name }}</div>
                         <div class="flex items-center gap-1.5 shrink-0 text-[11px] font-semibold">
-                            <span title="Confirmed" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--teal-bg)] text-[var(--teal)]">
+                            <span v-if="activeTab !== 'final'" title="Confirmed" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--teal-bg)] text-[var(--teal)]">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
                                 {{ c.confirmed }}
                             </span>
-                            <span title="Pending" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500">
+                            <span v-if="activeTab !== 'final'" title="Pending" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                                 {{ c.pending }}
                             </span>
-                            <span title="Rejected" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/15 text-red-500">
+                            <span v-if="activeTab !== 'final'" title="Rejected" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-red-500/15 text-red-500">
                                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
                                 {{ c.rejected }}
                             </span>
@@ -297,6 +297,7 @@ const confirmationTabs = [
     { key: 'midterm', label: 'Midterm' },
     { key: 'prefinal', label: 'Prefinals' },
     { key: 'finals', label: 'Finals' },
+    { key: 'final', label: 'Final Grade' },
 ];
 
 const activeTab = ref('all');
@@ -330,6 +331,10 @@ const currentFailTab = (id) => failTab.value[id] ?? 'prelim';
 const failList = (id) => props.failures?.[id]?.[currentFailTab(id)] ?? [];
 
 const failTotal = (id) => {
+    if (activeTab.value !== 'all') {
+        return props.failures?.[id]?.[activeTab.value]?.length ?? 0;
+    }
+
     const names = new Set();
     Object.values(props.failures?.[id] ?? {}).forEach((list) => list.forEach((f) => names.add(f.name)));
 

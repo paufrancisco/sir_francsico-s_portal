@@ -261,7 +261,7 @@
                         <!-- Grade + equivalent -->
                         <td
                             class="px-2 py-2 text-center font-semibold whitespace-nowrap border-l border-slate-100"
-                            :class="row.total_percentage < 60 ? 'text-red-600' : 'text-[#003399]'"
+                            :class="row.equivalent === 5 ? 'text-red-600' : 'text-[#003399]'"
                         >
                             {{ fmt(row.total_percentage) }}
                         </td>
@@ -275,6 +275,12 @@
 
                         <!-- Status: confirmed = static check icon, recheck = clickable pencil -->
                         <td class="px-3 py-2">
+                            <span
+                                v-if="row.equivalent === 5"
+                                class="inline-block mr-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-red-50 text-red-600 whitespace-nowrap"
+                            >
+                                Failed
+                            </span>
                             <span
                                 v-if="row.pending_correction?.type === 'confirmed'"
                                 title="Student confirmed these grades"

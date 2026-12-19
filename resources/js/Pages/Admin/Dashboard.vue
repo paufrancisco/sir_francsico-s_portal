@@ -126,6 +126,28 @@
                     <div class="h-1.5 rounded-full bg-slate-500/15 mt-1.5 overflow-hidden">
                         <div class="h-full rounded-full bg-[var(--teal)]" :style="{ width: (c.total ? Math.round((c.confirmed / c.total) * 100) : 0) + '%' }"></div>
                     </div>
+                    <button type="button" @click="toggleFail(c.id)" class="text-[11px] font-medium text-red-500 mt-2 hover:underline">
+                        {{ openFail[c.id] ? 'Hide failed' : 'Show failed' }}
+                    </button>
+                    <div v-if="openFail[c.id]" class="mt-2">
+                        <div class="flex flex-wrap gap-1.5 mb-2">
+                            <button
+                                v-for="t in failTabs"
+                                :key="t.key"
+                                type="button"
+                                @click="failTab[c.id] = t.key"
+                                class="text-[11px] font-medium px-2.5 py-0.5 rounded-full border transition"
+                                :class="currentFailTab(c.id) === t.key ? 'bg-red-500 text-white border-red-500' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'"
+                            >
+                                {{ t.label }} ({{ failures[c.id]?.[t.key]?.length ?? 0 }})
+                            </button>
+                        </div>
+                        <p v-if="failList(c.id).length === 0" class="text-xs text-slate-400">No failed students.</p>
+                        <div v-for="f in failList(c.id)" :key="f.name" class="flex items-center justify-between text-xs py-1 border-b border-slate-500/10 last:border-0">
+                            <span class="text-slate-700">{{ f.name }}</span>
+                            <span class="font-semibold text-red-500">{{ f.grade }}</span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -251,6 +273,7 @@ const props = defineProps({
     recentLogins: { type: Array, default: () => [] },
     recentActivity: { type: Array, default: () => [] },
     confirmations: { type: Array, default: () => [] },
+    failures: { type: Object, default: () => ({}) },
 });
 
 const totalStudents = computed(() =>
@@ -279,6 +302,25 @@ const shownConfirmations = computed(() => {
         ...(c.periods?.[activeTab.value] ?? { confirmed: 0, pending: 0, rejected: 0 }),
     }));
 });
+
+const failTabs = [
+    { key: 'prelim', label: 'Prelim' },
+    { key: 'midterm', label: 'Midterm' },
+    { key: 'prefinal', label: 'Prefinals' },
+    { key: 'finals', label: 'Finals' },
+    { key: 'final', label: 'Final' },
+];
+
+const openFail = ref({});
+const failTab = ref({});
+
+const toggleFail = (id) => {
+    openFail.value = { ...openFail.value, [id]: !openFail.value[id] };
+};
+
+const currentFailTab = (id) => failTab.value[id] ?? 'prelim';
+
+const failList = (id) => props.failures?.[id]?.[currentFailTab(id)] ?? [];
 
 const activityTab = ref('all');
 

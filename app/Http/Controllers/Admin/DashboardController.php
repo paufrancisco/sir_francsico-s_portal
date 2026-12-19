@@ -7,6 +7,7 @@ use App\Models\Announcement;
 use App\Models\Grade;
 use App\Models\GradeCorrection;
 use App\Models\Section;
+use App\Models\Student;
 use App\Models\StudentActivity;
 use App\Models\StudentLoginLog;
 use Inertia\Inertia;
@@ -147,12 +148,83 @@ class DashboardController extends Controller
             ];
         })->values();
 
+        $periodWeights = ['prelim' => 0.20, 'midterm' => 0.20, 'prefinal' => 0.20, 'finals' => 0.40];
+        $categoryWeights = ['long_quiz' => 0.20, 'tp' => 0.30, 'exam' => 0.50];
+        $passingMark = 59.5;
+
+        $gradesBySectionPeriod = Grade::whereNotNull('period')->get()->groupBy(['section_id', 'period']);
+        $studentsBySection = Student::orderBy('full_name')->get(['id', 'section_id', 'full_name'])->groupBy('section_id');
+
+        $failures = $sections->mapWithKeys(function ($s) use ($periodWeights, $categoryWeights, $passingMark, $gradesBySectionPeriod, $studentsBySection) {
+            $periodTotals = [];
+
+            foreach (array_keys($periodWeights) as $period) {
+                $periodGrades = $gradesBySectionPeriod->get($s['id'], collect())->get($period, collect());
+                $items = $periodGrades->unique(fn ($g) => $g->category . '|' . $g->title);
+
+                foreach ($periodGrades->groupBy('student_id') as $studentId => $studentGrades) {
+                    $weighted = 0;
+
+                    foreach ($categoryWeights as $category => $weight) {
+                        $catItems = $items->where('category', $category);
+
+                        if ($catItems->isEmpty()) {
+                            continue;
+                        }
+
+                        $avg = $catItems->map(function ($item) use ($studentGrades) {
+                            $g = $studentGrades->first(fn ($x) => $x->category === $item->category && $x->title === $item->title);
+
+                            return $g && $g->max_score > 0 ? ($g->score / $g->max_score) * 100 : 0;
+                        })->avg();
+
+                        $weighted += $avg * $weight;
+                    }
+
+                    $periodTotals[$period][$studentId] = round($weighted, 2);
+                }
+            }
+
+            $result = ['prelim' => [], 'midterm' => [], 'prefinal' => [], 'finals' => [], 'final' => []];
+
+            foreach ($studentsBySection->get($s['id'], collect()) as $student) {
+                $finalSum = 0;
+                $complete = true;
+
+                foreach ($periodWeights as $period => $weight) {
+                    $total = $periodTotals[$period][$student->id] ?? null;
+
+                    if ($total === null) {
+                        $complete = false;
+                        continue;
+                    }
+
+                    if ($total < $passingMark) {
+                        $result[$period][] = ['name' => $student->full_name, 'grade' => $total];
+                    }
+
+                    $finalSum += $total * $weight;
+                }
+
+                if ($complete && round($finalSum, 2) < $passingMark) {
+                    $result['final'][] = ['name' => $student->full_name, 'grade' => round($finalSum, 2)];
+                }
+            }
+
+            foreach ($result as $key => $list) {
+                $result[$key] = collect($list)->sortBy('grade')->values();
+            }
+
+            return [$s['id'] => $result];
+        });
+
         return Inertia::render('Admin/Dashboard', [
             'sections' => $sections,
             'announcements' => $announcements,
             'allSections' => Section::orderBy('name')->get(['id', 'name', 'subject']),
             'periodProgress' => $periodProgress,
             'confirmations' => $confirmations,
+            'failures' => $failures,
             'recentLogins' => $recentLogins,
             'recentActivity' => $recentActivity,
         ]);

@@ -776,7 +776,16 @@
 
                         <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
                             <span class="text-sm font-semibold" style="color: #3b82f6 !important;">Total</span>
-                            <span class="text-lg font-bold" style="color: #3b82f6 !important;">{{ activeGrades.total_percentage }}%</span>
+                            <span class="flex items-center gap-2">
+                                <span
+                                    v-if="Number(activeGrades.total_percentage) < 59.5"
+                                    class="text-[11px] font-semibold px-2 py-0.5 rounded-full"
+                                    style="background: rgba(239,68,68,0.15); color: #ef4444 !important;"
+                                >
+                                    Failed
+                                </span>
+                                <span class="text-lg font-bold" :style="Number(activeGrades.total_percentage) < 59.5 ? 'color: #ef4444 !important;' : 'color: #3b82f6 !important;'">{{ activeGrades.total_percentage }}%</span>
+                            </span>
                         </div>
 
                         <!-- Confirm / Recheck actions -->

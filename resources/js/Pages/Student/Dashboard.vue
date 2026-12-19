@@ -814,6 +814,29 @@
                             </div>
                         </div>
 
+                        <template v-for="row in (gradesResult.confirmation_status || []).filter(r => r.subject === activeGrades.subject)" :key="'offer-' + row.subject">
+                            <div
+                                v-if="correctionSuccessMessage && row.periods.some(pr => pr.status === 'unconfirmed')"
+                                class="mt-3 rounded-xl p-3 text-xs"
+                                style="border:1px solid rgba(59,130,246,0.5);"
+                            >
+                                <div class="font-semibold" style="color: #3b82f6 !important;">You still have grades to confirm</div>
+                                <div class="mt-1 text-[var(--text-secondary)]">Do you want to confirm the other periods for {{ row.subject }} now?</div>
+                                <div class="flex flex-wrap gap-1.5 mt-2">
+                                    <button
+                                        v-for="pr in row.periods.filter(x => x.status === 'unconfirmed')"
+                                        :key="pr.period"
+                                        type="button"
+                                        @click="switchGradesPeriod(pr.period)"
+                                        class="px-3 py-1 rounded-full font-semibold text-[11px]"
+                                        style="background: rgba(59,130,246,0.15); color: #3b82f6 !important;"
+                                    >
+                                        Go to {{ periods.find(x => x.value === pr.period)?.label }}
+                                    </button>
+                                </div>
+                            </div>
+                        </template>
+
                         <!-- Confirm / Recheck actions -->
                         <div class="mt-4 pt-3 border-t border-[var(--surface-border-soft)]">
                             <div

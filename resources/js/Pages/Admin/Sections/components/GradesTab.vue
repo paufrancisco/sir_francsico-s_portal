@@ -198,7 +198,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="(row, idx) in sortedGradesBreakdown" :key="row.id" class="border-t border-slate-100">
+                    <tr v-for="(row, idx) in sortedGradesBreakdown" :key="row.id" class="border-t border-slate-100 hover:bg-blue-50 transition-colors">
                         <td class="px-3 py-2">
                             <input
                                 type="checkbox"
@@ -478,7 +478,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <tr v-for="r in finalRows" :key="r.id" class="border-t border-slate-100">
+                    <tr v-for="r in finalRows" :key="r.id" class="border-t border-slate-100 hover:bg-blue-50 transition-colors">
                         <td class="px-3 py-2 text-slate-600">{{ r.student_number }}</td>
                         <td class="px-3 py-2 text-slate-800">{{ r.name }}</td>
                         <td v-for="k in ['prelim', 'midterm', 'prefinal', 'finals']" :key="k" class="px-3 py-2 text-center" :class="isFailing(r[k]) ? 'text-red-600' : 'text-slate-600'">

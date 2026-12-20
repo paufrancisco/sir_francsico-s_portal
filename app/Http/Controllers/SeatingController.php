@@ -15,7 +15,7 @@ class SeatingController extends Controller
 {
     public function index(Request $request)
     {
-        $sections = Section::orderBy('name')->get(['id', 'name']);
+        $sections = Section::active()->orderBy('name')->get(['id', 'name']);
 
         $sectionId = $request->input('section_id', $sections->first()?->id);
         $layout = $request->input('layout', 'lecture');

@@ -14,7 +14,7 @@ class AnnouncementController extends Controller
     {
         return Inertia::render('Admin/Announcements/Index', [
             'announcements' => Announcement::with('sections')->latest()->get(),
-            'sections' => Section::orderBy('name')->get(['id', 'name', 'subject']),
+            'sections' => Section::active()->orderBy('name')->get(['id', 'name', 'subject']),
         ]);
     }
 

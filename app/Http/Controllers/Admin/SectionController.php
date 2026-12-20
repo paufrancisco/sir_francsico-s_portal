@@ -24,7 +24,7 @@ class SectionController extends Controller
     public function index()
     {
         return Inertia::render('Admin/Sections/Index', [
-            'sections' => Section::withCount('students')->orderBy('name')->get(),
+            'sections' => Section::active()->withCount('students')->orderBy('name')->get(),
         ]);
     }
 

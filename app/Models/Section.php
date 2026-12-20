@@ -6,11 +6,21 @@ use Illuminate\Database\Eloquent\Model;
 
 class Section extends Model
 {
-    protected $fillable = ['name', 'subject', 'schedule', 'grades_computed_at'];
+    protected $fillable = ['name', 'subject', 'schedule', 'grades_computed_at', 'archive_id'];
 
     protected $casts = [
         'grades_computed_at' => 'datetime',
     ];
+
+    public function archive()
+    {
+        return $this->belongsTo(Archive::class);
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->whereNull('archive_id');
+    }
 
     public function students()
     {

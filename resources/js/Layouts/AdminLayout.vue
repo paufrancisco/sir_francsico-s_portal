@@ -22,12 +22,17 @@
                     v-for="item in navItems"
                     :key="item.href"
                     :href="item.href"
-                    class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition"
+                    class="relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition"
                     :class="isActive(item.href) ? 'bg-[var(--chip-bg)] text-[var(--navy)] font-medium' : 'text-slate-500 hover:bg-white/70'"
                     :title="collapsed ? item.label : ''"
                 >
                     <span class="shrink-0 w-4 h-4" v-html="item.icon"></span>
-                    <span v-if="!collapsed">{{ item.label }}</span>
+                    <span v-if="!collapsed" class="flex-1">{{ item.label }}</span>
+                    <span
+                        v-if="item.href === '/paulo/grade-corrections' && page.props.pendingCorrections > 0"
+                        class="inline-flex items-center justify-center rounded-full bg-red-500 text-white font-semibold px-1.5"
+                        :class="collapsed ? 'absolute top-0.5 right-0.5 min-w-[16px] h-4 text-[10px]' : 'min-w-[20px] h-5 text-[11px]'"
+                    >{{ page.props.pendingCorrections > 99 ? '99+' : page.props.pendingCorrections }}</span>
                 </Link>
             </nav>
         </aside>
@@ -146,5 +151,6 @@ const navItems = [
     { href: '/paulo/seating', label: 'Seating Arrangement', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>' },
     { href: '/paulo/faqs', label: 'FAQ', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>' },
     { href: '/paulo/logs', label: 'Logs', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h8M8 9h2"/></svg>' },
+    { href: '/paulo/archives', label: 'Archive', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>' },
 ];
 </script>

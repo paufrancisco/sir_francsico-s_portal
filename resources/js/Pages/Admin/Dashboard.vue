@@ -149,6 +149,14 @@
                                 {{ t.label }} ({{ failures[c.id]?.[t.key]?.length ?? 0 }})
                             </button>
                         </div>
+                        <button
+                            v-if="failList(c.id).length > 0"
+                            type="button"
+                            @click="copyFailList(c)"
+                            class="mb-2 text-[11px] font-medium px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 transition"
+                        >
+                            {{ copiedId === c.id ? 'Copied!' : 'Copy list for Excel' }}
+                        </button>
                         <p v-if="failList(c.id).length === 0" class="text-xs text-slate-400">No failed students.</p>
                         <div v-for="f in failList(c.id)" :key="f.name" class="flex items-center justify-between text-xs py-1 border-b border-slate-500/10 last:border-0">
                             <span class="text-slate-700">{{ f.name }}</span>
@@ -329,6 +337,20 @@ const toggleFail = (id) => {
 const currentFailTab = (id) => failTab.value[id] ?? 'prelim';
 
 const failList = (id) => props.failures?.[id]?.[currentFailTab(id)] ?? [];
+
+const copiedId = ref(null);
+
+const copyFailList = async (c) => {
+    const subject = props.allSections.find((x) => x.id === c.id)?.subject ?? '';
+    const section = c.name.startsWith('BS') ? c.name : `BS${c.name}`;
+    const rows = failList(c.id).map((f) =>
+        ['FRANCISCO, PAULO FAUSTINIEL ANGELO L.', subject, section, f.name.toUpperCase(), f.grade, 'Missing activities'].join('\t')
+    );
+
+    await navigator.clipboard.writeText(rows.join('\n'));
+    copiedId.value = c.id;
+    setTimeout(() => { copiedId.value = null; }, 1500);
+};
 
 const failTotal = (id) => {
     if (activeTab.value !== 'all') {

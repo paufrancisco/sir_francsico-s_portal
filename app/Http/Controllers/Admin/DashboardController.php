@@ -16,7 +16,7 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $sections = Section::withCount('students')->get()->map(fn ($s) => [
+        $sections = Section::active()->withCount('students')->get()->map(fn ($s) => [
             'id' => $s->id,
             'name' => $s->name,
             'subject' => $s->subject,
@@ -221,7 +221,7 @@ class DashboardController extends Controller
         return Inertia::render('Admin/Dashboard', [
             'sections' => $sections,
             'announcements' => $announcements,
-            'allSections' => Section::orderBy('name')->get(['id', 'name', 'subject']),
+            'allSections' => Section::active()->orderBy('name')->get(['id', 'name', 'subject']),
             'periodProgress' => $periodProgress,
             'confirmations' => $confirmations,
             'failures' => $failures,

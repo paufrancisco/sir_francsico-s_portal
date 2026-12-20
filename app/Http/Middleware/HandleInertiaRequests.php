@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\GradeCorrection;
 use App\Models\Section;
 use App\Models\StudentActivity;
 use Illuminate\Http\Request;
@@ -28,6 +29,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'activity' => fn () => $this->activity($request),
             'adminSections' => fn () => $this->adminSections($request),
+            'pendingCorrections' => fn () => $this->pendingCorrections($request),
         ]);
     }
 
@@ -38,11 +40,26 @@ class HandleInertiaRequests extends Middleware
         }
 
         try {
-            return Section::orderBy('name')->get(['id', 'name'])->toArray();
+            return Section::active()->orderBy('name')->get(['id', 'name'])->toArray();
         } catch (\Throwable $e) {
             report($e);
 
             return [];
+        }
+    }
+
+    private function pendingCorrections(Request $request): int
+    {
+        if (! $request->user() || ! $request->is('paulo', 'paulo/*')) {
+            return 0;
+        }
+
+        try {
+            return GradeCorrection::where('status', 'pending')->count();
+        } catch (\Throwable $e) {
+            report($e);
+
+            return 0;
         }
     }
 

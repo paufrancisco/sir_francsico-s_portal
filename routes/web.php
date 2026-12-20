@@ -9,6 +9,7 @@ use App\Http\Controllers\StudentDashboardController;
 use App\Http\Controllers\PortalLoginController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use App\Http\Controllers\Admin\ArchiveController;
 use App\Http\Controllers\Admin\SectionController;
 use App\Http\Controllers\Admin\StudentImportController;
 use App\Http\Controllers\Admin\GradeImportController;
@@ -80,6 +81,10 @@ Route::middleware(['auth'])->prefix('paulo')->name('admin.')->group(function () 
     Route::post('grade-corrections/unarchive', [GradeCorrectionController::class, 'unarchiveMany'])->name('grade-corrections.unarchive');
     Route::post('grade-corrections/deadline', [GradeCorrectionController::class, 'setDeadline'])->name('grade-corrections.deadline');
     Route::post('grade-corrections/default-period', [GradeCorrectionController::class, 'setDefaultPeriod'])->name('grade-corrections.default-period');
+
+    Route::get('archives', [ArchiveController::class, 'index'])->name('archives.index');
+    Route::post('archives', [ArchiveController::class, 'store'])->name('archives.store');
+    Route::post('sections/{section}/restore', [ArchiveController::class, 'restore'])->name('sections.restore');
     Route::get('students/{student}/grades', [GradeController::class, 'forStudent'])->name('students.grades');
     Route::patch('grades/{grade}', [GradeController::class, 'update'])->name('grades.update');
 

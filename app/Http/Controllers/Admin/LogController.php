@@ -101,7 +101,7 @@ class LogController extends Controller
             if ($from) $query->whereDate('created_at', '>=', $from);
             if ($to) $query->whereDate('created_at', '<=', $to);
 
-            $sections = Section::orderBy('name')->get(['id', 'name']);
+            $sections = Section::active()->orderBy('name')->get(['id', 'name']);
 
             $rows = $query->paginate(25)->withQueryString()->through(fn ($a) => [
                 'id' => $a->id,

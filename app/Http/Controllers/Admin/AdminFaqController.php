@@ -14,7 +14,7 @@ class AdminFaqController extends Controller
     {
         return Inertia::render('Admin/Faqs/Index', [
             'faqs' => Faq::with('section')->latest()->get(),
-            'sections' => Section::orderBy('name')->orderBy('subject')->get(['id', 'name', 'subject']),
+            'sections' => Section::active()->orderBy('name')->orderBy('subject')->get(['id', 'name', 'subject']),
         ]);
     }
 

@@ -9,6 +9,7 @@
             <div class="flex items-center justify-between">
                 <div class="text-lg font-semibold text-slate-800">Sections</div>
                 <div class="flex items-center gap-2">
+                    <a :href="route('admin.credentials.show')" target="_blank" class="text-sm font-medium px-4 py-2 rounded-lg border border-[#003399] text-[#003399]">Export Passwords</a>
                     <button
                         @click="openArchiveModal"
                         class="border border-slate-200 text-slate-600 text-sm font-medium px-4 py-2 rounded-lg hover:bg-slate-50 transition"

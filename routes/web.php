@@ -52,6 +52,8 @@ Route::middleware(['auth'])->prefix('paulo')->name('admin.')->group(function () 
     Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');
 
     Route::resource('sections', SectionController::class);
+    Route::get('credentials', [\App\Http\Controllers\Admin\CredentialExportController::class, 'show'])->name('credentials.show');
+    Route::post('credentials', [\App\Http\Controllers\Admin\CredentialExportController::class, 'export'])->name('credentials.export');
 
     Route::get('sections/{section}/students/import', [StudentImportController::class, 'create'])->name('sections.students.import');
     Route::post('sections/{section}/students/import', [StudentImportController::class, 'store'])->name('sections.students.import.store');
